@@ -1,0 +1,59 @@
+package javahttp;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.util.ArrayList;
+import java.util.HashMap;
+
+public class HttpRequest extends HttpHeaderInfo {
+    HashMap<String, String> headers;
+    Method method;
+    String path;
+    String version;
+    byte[] body;
+
+    private final int MAXBODYSIZE = 30000000;
+
+    public HttpRequest(InputStream reader) throws IOException {
+        BufferedReader input = new BufferedReader(new InputStreamReader(reader));
+        headers = new HashMap<>();
+        ArrayList<String> lines = getHeaderLines(input);
+        String[] top = lines.removeFirst().split("\\s+");
+        method = Method.fromString(top[0]);
+        path = top[1];
+        version = top[2];
+        for(String s : lines) {
+            String[] key_value = s.split(": ", 2);
+            headers.put(key_value[0], key_value[1]);
+        }
+        if (headers.containsKey("Content-Length")) {
+            int length = Integer.parseInt(headers.get("Content-Length"));
+            if (length <= MAXBODYSIZE) {
+                body = new byte[length];
+            } else {
+                body = null;
+            }
+        } else {
+            body = null;
+        }
+    }
+    private ArrayList<String> getHeaderLines(BufferedReader reader) throws IOException {
+        ArrayList<String> lines = new ArrayList<>();
+        String line = "";
+        char current = (char) reader.read();
+        while (true) {
+            while (current != '\r') {
+                line += current;
+                current = (char) reader.read();
+            }
+            reader.skip(1);
+            if (line.length() == 0) break;
+            current = (char) reader.read();
+            lines.add(line);
+            line = "";
+        }
+        return lines;
+    }
+}
