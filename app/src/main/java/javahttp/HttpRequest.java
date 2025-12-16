@@ -9,6 +9,7 @@ import java.util.HashMap;
 
 public class HttpRequest extends HttpHeaderInfo {
     HashMap<String, String> headers;
+    HashMap<String, String> query;
     Method method;
     String path;
     String version;
@@ -19,10 +20,16 @@ public class HttpRequest extends HttpHeaderInfo {
     public HttpRequest(InputStream reader) throws IOException {
         BufferedReader input = new BufferedReader(new InputStreamReader(reader));
         headers = new HashMap<>();
+        query = new HashMap<>();
         ArrayList<String> lines = getHeaderLines(input);
         String[] top = lines.removeFirst().split("\\s+");
         method = Method.fromString(top[0]);
-        path = top[1];
+        String[] path_parts = top[1].split("[?,&]");
+        for(int i = 1; i < path_parts.length; i++) {
+            String[] query_parts = path_parts[i].split("=");
+            query.put(query_parts[0], query_parts[1]);
+        }
+        path = path_parts[0];
         version = top[2];
         for(String s : lines) {
             String[] key_value = s.split(": ", 2);

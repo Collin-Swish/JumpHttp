@@ -16,6 +16,11 @@ public class App {
                 System.out.printf("Method: %s\n", request.method.toString());
                 System.out.printf("Path: %s\n", request.path);
                 System.out.printf("Version: %s\n", request.version);
+                HttpResponse response = new HttpResponse();
+                response.statusCode = StatusCode.OK;
+                response.version = "HTTP/1.1";
+                response.setBody("<h1>Hello bitch</h1>".getBytes());
+                response.writeResponse(client.getOutputStream());
                 client.close();
             }
         } catch (UnknownHostException e) {

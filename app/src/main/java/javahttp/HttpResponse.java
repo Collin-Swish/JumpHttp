@@ -1,15 +1,39 @@
 package javahttp;
 
+import java.io.IOException;
 import java.io.OutputStream;
 import java.util.HashMap;
 
-public abstract class HttpResponse extends HttpHeaderInfo {
+public class HttpResponse extends HttpHeaderInfo implements IHttpResponse {
     HashMap<String, String> headers;
     String version;
     StatusCode statusCode;
-    byte[] body;
-    public void writeHeader(OutputStream writer) {
-        String status_line = String.format("%s %d %s");
+    private byte[] _body;
+    public HttpResponse() {
+        headers = new HashMap<>();
+        _body = null;
+    }
+    public void setBody(byte[] body) {
+        _body = body;
+        headers.put("Content-Length", Integer.toString(body.length));
+    }
+    public byte[] getBody() {
+        return _body;
+    }
+    public void writeResponse(OutputStream writer) throws IOException {
+        if (!headers.containsKey("Server")) {
+            headers.put("Server", "JUMP pre-1.0");
+        }
+        String status_line = String.format("%s %d %s\r\n", version, statusCode.getStatus(), statusCode.getMessage());
+        writer.write(status_line.getBytes());
+        for(String key : headers.keySet()) {
+            writer.write(String.format("%s: %s\r\n", key, headers.get(key)).getBytes());
+        }
+        writer.write("\r\n".getBytes());
+        if (_body == null) {
+            return;
+        }
+        writer.write(_body);
     }
 }
   
