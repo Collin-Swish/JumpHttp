@@ -21,7 +21,6 @@ public class FileServer implements IHttpHandler {
             HttpResponse prov_res = new HttpResponse();
             prov_res.statusCode = StatusCode.InternalServerError;
             prov_res.headers = base_headers;
-            prov_res.version = "HTTP/1.1";
             return prov_res;
         }
         return res;

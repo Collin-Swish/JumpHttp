@@ -5,13 +5,16 @@ import java.io.OutputStream;
 import java.util.HashMap;
 
 public class HttpResponse extends HttpHeaderInfo implements IHttpResponse {
-    HashMap<String, String> headers;
-    String version;
-    StatusCode statusCode;
+    public HashMap<String, String> headers;
+    public StatusCode statusCode;
     private byte[] _body;
     public HttpResponse() {
         headers = new HashMap<>();
         _body = null;
+    }
+    public HttpResponse(HashMap<String, String> headers, StatusCode status) {
+        this.headers = headers;
+        this.statusCode = status;
     }
     public void setBody(byte[] body) {
         _body = body;
@@ -24,7 +27,7 @@ public class HttpResponse extends HttpHeaderInfo implements IHttpResponse {
         if (!headers.containsKey("Server")) {
             headers.put("Server", "JUMP pre-1.0");
         }
-        String status_line = String.format("%s %d %s\r\n", version, statusCode.getStatus(), statusCode.getMessage());
+        String status_line = String.format("%s %d %s\r\n", "HTTP/1.1", statusCode.getStatus(), statusCode.getMessage());
         writer.write(status_line.getBytes());
         for(String key : headers.keySet()) {
             writer.write(String.format("%s: %s\r\n", key, headers.get(key)).getBytes());
@@ -35,5 +38,6 @@ public class HttpResponse extends HttpHeaderInfo implements IHttpResponse {
         }
         writer.write(_body);
     }
+    public static HttpResponse NotFound = new HttpResponse(new HashMap<>(), StatusCode.NotFound);
 }
   

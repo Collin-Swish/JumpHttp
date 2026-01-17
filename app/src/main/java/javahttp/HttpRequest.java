@@ -8,11 +8,12 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 public class HttpRequest extends HttpHeaderInfo {
-    HashMap<String, String> headers;
-    HashMap<String, String> query;
-    Method method;
-    String path;
-    String version;
+    public HashMap<String, String> headers;
+    public HashMap<String, String> query;
+    public Method method;
+    public String path;
+    public String relativePath;
+    public String version;
     byte[] body;
 
     private final int MAXBODYSIZE = 30000000;
@@ -30,6 +31,7 @@ public class HttpRequest extends HttpHeaderInfo {
             query.put(query_parts[0], query_parts[1]);
         }
         path = path_parts[0];
+        relativePath = path;
         version = top[2];
         for(String s : lines) {
             String[] key_value = s.split(": ", 2);
