@@ -16,6 +16,10 @@ public class HttpResponse extends HttpHeaderInfo implements IHttpResponse {
         this.headers = headers;
         this.statusCode = status;
     }
+    public HttpResponse(StatusCode status) {
+        this.headers = new HashMap<>();
+        statusCode = status;
+    }
     public void setBody(byte[] body) {
         _body = body;
         headers.put("Content-Length", Integer.toString(body.length));
