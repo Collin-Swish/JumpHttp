@@ -1,6 +1,7 @@
 package javahttp;
 import java.io.*;
 import java.net.*;
+import java.nio.ByteBuffer;
 
 public class App {
     public String getGreeting() {
@@ -8,9 +9,21 @@ public class App {
     }
 
     public static void main(String[] args) throws IOException {
-        HttpServer server = new HttpServer("127.0.0.1:80");
-        server.addHandler("/", new TestHandler());
-        server.Serve();
+        ByteBuffer buffer = ByteBuffer.allocate(1024);
+        buffer.put("Hello world\r\nGoodbye world\r\n\r\nMore garbage!".getBytes());
+        buffer.flip();
+        System.out.println((char) buffer.get(buffer.limit()-1));
+        System.out.println((char) buffer.get());
+        System.out.println(buffer.position());
+        buffer.compact();
+        buffer.flip();
+        System.out.println(buffer.position());
+        System.out.println((char) buffer.get());
+        System.out.println(buffer.position());
+
+        // HttpServer server = new HttpServer("127.0.0.1:80");
+        // server.addHandler("/", new TestHandler());
+        // server.Serve();
         // int port = 80;
         // try (ServerSocket server = new ServerSocket(port)) {
         //     while (true) {
